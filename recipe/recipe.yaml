@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: opencode
-  version: "2.5.1"
+  version: "2.6.3"
 
 package:
   name: ${{ name }}
@@ -10,7 +10,7 @@ package:
 
 source:
   url: https://github.com/anomalyco/opencode/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: b1caaf0d861e96c3e40bbb1063ed12c80d2042062d89899f53b9e2e2f5cd3aa7
+  sha256: 1974a10613c5fdc5e5ee2bda9f3f2cb765e2856cd31399ed2211240d78aec093
   patches:
     - allow-conda-bun.patch
 

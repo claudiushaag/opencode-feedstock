@@ -4,24 +4,18 @@ set -euxo pipefail
 export OPENCODE_VERSION="${PKG_VERSION}"
 export OPENCODE_CHANNEL=latest
 
-if [[ "${target_platform}" == win-64 ]]; then
-  # Vite cannot follow the public asset symlinks from the Windows source extraction.
-  for asset in packages/ui/src/assets/favicon/* \
-    packages/ui/src/assets/images/social-share.png \
-    packages/ui/src/assets/images/social-share-zen.png; do
-    cp --remove-destination -- "${asset}" "packages/app/public/${asset##*/}"
-  done
-fi
-
 bun install --frozen-lockfile --ignore-scripts
 
 pushd packages/cli
 bunx --bun license-checker-rseidelsohn --production --plainVertical --out "${SRC_DIR}/third-party-licenses.txt"
 # --single builds only this platform, --skip-install keeps the already installed
 # native packages (the all-libc reinstall is only needed for the musl targets),
-# and --skip-ripgrep leaves ripgrep to the system copy on PATH, which the run
-# requirements provide.
-bun run script/build.ts --single --skip-install --skip-ripgrep
+# --skip-ripgrep leaves ripgrep to the system copy on PATH, which the run
+# requirements provide, and --skip-web-ui produces a headless binary without the
+# embedded browser UI: since 2.6 that UI is the Rust/WASM "Rune" bundle from
+# packages/desktop, whose build needs a wasm32 Rust toolchain, wasm-bindgen and
+# pwsh. The CLI, TUI and server are unaffected.
+bun run script/build.ts --single --skip-install --skip-ripgrep --skip-web-ui
 
 case "${target_platform}" in
   linux-64)      DIST=cli-linux-x64 ;;

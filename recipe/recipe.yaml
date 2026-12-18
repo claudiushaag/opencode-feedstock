@@ -11,11 +11,9 @@ package:
 source:
   url: https://github.com/anomalyco/opencode/archive/refs/tags/v${{ version }}.tar.gz
   sha256: b1caaf0d861e96c3e40bbb1063ed12c80d2042062d89899f53b9e2e2f5cd3aa7
-  patches:
-    - allow-conda-bun.patch
 
 build:
-  number: 0
+  number: 1
   skip:
     # The conda-forge Bun package cannot compile standalone macOS executables yet.
     - osx
@@ -33,11 +31,12 @@ requirements:
     - ${{ compiler('cxx') }}
     - ${{ stdlib('c') }}
     - brush
-    - bun
+    # opencode 2.5.1 requires bun ^1.4.4 (packageManager in its package.json)
+    - bun >=1.4.4
     - if: win
       then: m2-coreutils
   host:
-    - bun
+    - bun >=1.4.4
   run:
     # The opencode binary is a copy of bun with the app appended, so it links
     # the same shared libraries as bun. Pinning the exact bun build lets the
